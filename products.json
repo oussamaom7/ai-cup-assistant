@@ -1,0 +1,70 @@
+[
+  {
+    "id": "prod_classic_pp",
+    "name": "Classic PP Cup",
+    "description": "Durable polypropylene cup, BPA-free, dishwasher-safe, full-color printing available.",
+    "material": "Polypropylene (PP)",
+    "use_case": "General events, soft drinks, juice, water",
+    "variants": [
+      { "id": "var_classic_pp_20cl", "title": "20cl", "price_per_unit": 0.22, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_classic_pp_25cl", "title": "25cl", "price_per_unit": 0.28, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_classic_pp_33cl", "title": "33cl", "price_per_unit": 0.32, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_classic_pp_50cl", "title": "50cl", "price_per_unit": 0.38, "currency": "EUR", "min_qty": 500 }
+    ]
+  },
+  {
+    "id": "prod_premium_pp",
+    "name": "Premium PP Cup",
+    "description": "Thick-wall premium PP cup with glossy or matte finish. Ideal for weddings and upscale corporate events.",
+    "material": "Premium Polypropylene",
+    "use_case": "Weddings, corporate events, premium branding",
+    "variants": [
+      { "id": "var_premium_pp_25cl", "title": "25cl", "price_per_unit": 0.42, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_premium_pp_33cl", "title": "33cl", "price_per_unit": 0.48, "currency": "EUR", "min_qty": 500 }
+    ]
+  },
+  {
+    "id": "prod_eco_pla",
+    "name": "Eco PLA Cup",
+    "description": "Compostable bioplastic cup certified EN 13432. Perfect for eco-conscious brands and sustainable events.",
+    "material": "PLA (compostable)",
+    "use_case": "Eco events, sustainability-focused brands, outdoor festivals",
+    "variants": [
+      { "id": "var_eco_pla_25cl", "title": "25cl", "price_per_unit": 0.45, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_eco_pla_33cl", "title": "33cl", "price_per_unit": 0.52, "currency": "EUR", "min_qty": 500 }
+    ]
+  },
+  {
+    "id": "prod_festival_reusable",
+    "name": "Festival Reusable Cup",
+    "description": "Heavy-duty reusable PP cup designed for deposit systems. Stackable and dishwasher-safe. Year + logo printing.",
+    "material": "Heavy-duty PP",
+    "use_case": "Festivals, concerts, sports events, deposit systems",
+    "variants": [
+      { "id": "var_festival_33cl", "title": "33cl", "price_per_unit": 0.65, "currency": "EUR", "min_qty": 1000 },
+      { "id": "var_festival_50cl", "title": "50cl", "price_per_unit": 0.75, "currency": "EUR", "min_qty": 1000 }
+    ]
+  },
+  {
+    "id": "prod_cardboard_hot",
+    "name": "Cardboard Hot Cup",
+    "description": "Single-wall cardboard cup with PE lining. Suitable for hot drinks: coffee, tea, hot chocolate.",
+    "material": "Cardboard + PE lining",
+    "use_case": "Coffee, tea, hot drinks, office events",
+    "variants": [
+      { "id": "var_cardboard_20cl", "title": "20cl", "price_per_unit": 0.20, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_cardboard_25cl", "title": "25cl", "price_per_unit": 0.24, "currency": "EUR", "min_qty": 500 }
+    ]
+  },
+  {
+    "id": "prod_clear_pet",
+    "name": "Clear PET Cup",
+    "description": "Transparent crystal-clear PET cup. Ideal for showcasing colorful cocktails and branded beverages.",
+    "material": "PET (clear)",
+    "use_case": "Cocktails, cold drinks, brand showcase, transparent design",
+    "variants": [
+      { "id": "var_clear_pet_25cl", "title": "25cl", "price_per_unit": 0.30, "currency": "EUR", "min_qty": 500 },
+      { "id": "var_clear_pet_33cl", "title": "33cl", "price_per_unit": 0.35, "currency": "EUR", "min_qty": 500 }
+    ]
+  }
+]

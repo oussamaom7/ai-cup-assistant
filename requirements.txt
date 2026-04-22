@@ -1,0 +1,12 @@
+fastapi==0.115.9
+uvicorn==0.34.0
+langchain==1.2.15
+langchain-community==0.4.1
+langchain-ollama==1.1.0
+langchain-chroma==1.1.0
+langchain-text-splitters==1.1.2
+chromadb==1.5.8
+streamlit==1.56.0
+ollama==0.6.1
+pypdf==6.10.2
+pydantic==2.11.3
