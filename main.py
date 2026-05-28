@@ -1,18 +1,59 @@
-import json
-from pathlib import Path
 from typing import Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage
 from rag import load_vector_db
+from db import Base, SessionLocal, engine
+from models import Product
 
 app = FastAPI(title="Printshop Commerce Agent", version="3.0.0")
 
 # ---------------------------------------------------------------------------
-# Load product catalog once at startup
+# Database
 # ---------------------------------------------------------------------------
-PRODUCTS: list[dict] = json.loads(Path("products.json").read_text())
+Base.metadata.create_all(bind=engine)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def load_products(db: Session) -> list[dict]:
+    products = (
+        db.query(Product)
+        .options(joinedload(Product.variants))
+        .order_by(Product.name.asc())
+        .all()
+    )
+
+    result = []
+    for p in products:
+        result.append(
+            {
+                "id": p.id,
+                "name": p.name,
+                "description": p.description,
+                "material": p.material,
+                "use_case": p.use_case,
+                "variants": [
+                    {
+                        "id": v.id,
+                        "title": v.title,
+                        "price_per_unit": v.price_per_unit,
+                        "min_qty": v.min_qty,
+                    }
+                    for v in p.variants
+                ],
+            }
+        )
+
+    return result
 
 
 def format_products(products: list[dict]) -> str:
@@ -27,8 +68,6 @@ def format_products(products: list[dict]) -> str:
             )
     return "\n".join(lines)
 
-
-PRODUCTS_STR = format_products(PRODUCTS)
 
 # ---------------------------------------------------------------------------
 # Prompt template (plain string — filled manually so we can inject history)
@@ -203,22 +242,23 @@ class ChatResponse(BaseModel):
 
 @app.get("/health")
 @app.get("/{locale}/health")
-async def health(locale: str = "en"):
-    return {"status": "ok", "model": "llama3", "products": len(PRODUCTS), "locale": locale}
+async def health(locale: str = "en", db: Session = Depends(get_db)):
+    product_count = db.query(Product).count()
+    return {"status": "ok", "model": "llama3", "products": product_count, "locale": locale}
 
 
 @app.get("/products")
 @app.get("/{locale}/products")
-async def list_products(locale: str = "en"):
-    return PRODUCTS
+async def list_products(locale: str = "en", db: Session = Depends(get_db)):
+    return load_products(db)
 
 
 @app.get("/store")
 @app.get("/{locale}/store")
-async def store(locale: str = "en"):
+async def store(locale: str = "en", db: Session = Depends(get_db)):
     """Human-readable store catalog grouped by product with variant details."""
     catalog = []
-    for p in PRODUCTS:
+    for p in load_products(db):
         catalog.append({
             "id": p["id"],
             "name": p["name"],
@@ -242,10 +282,14 @@ async def store(locale: str = "en"):
     }
 
 
-async def _handle_chat(req: ChatRequest) -> ChatResponse:
+async def _handle_chat(req: ChatRequest, db: Session) -> ChatResponse:
     """Core chat logic shared by all route variants."""
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="Message cannot be empty.")
+
+    products = load_products(db)
+    if not products:
+        raise HTTPException(status_code=500, detail="No products found in database.")
 
     docs = retriever.invoke(req.message)
     context = "\n\n".join(d.page_content for d in docs)
@@ -254,7 +298,7 @@ async def _handle_chat(req: ChatRequest) -> ChatResponse:
     memory_available = len(req.history) > 0
 
     full_prompt = PROMPT_TEMPLATE.format(
-        products=PRODUCTS_STR,
+        products=format_products(products),
         context=context,
         history=history_str,
         question=req.message,
@@ -287,10 +331,10 @@ async def _handle_chat(req: ChatRequest) -> ChatResponse:
 
 
 @app.post("/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest):
-    return await _handle_chat(req)
+async def chat(req: ChatRequest, db: Session = Depends(get_db)):
+    return await _handle_chat(req, db)
 
 
 @app.post("/{locale}/chat", response_model=ChatResponse)
-async def chat_locale(locale: str, req: ChatRequest):
-    return await _handle_chat(req)
+async def chat_locale(locale: str, req: ChatRequest, db: Session = Depends(get_db)):
+    return await _handle_chat(req, db)

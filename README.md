@@ -39,11 +39,26 @@ streamlit run app.py
 
 - Python 3.10+
 - Ollama installed and running
+- PostgreSQL running (local or remote)
 
 Install Python dependencies:
 
 ```bash
 python3 -m pip install -r requirements.txt
+```
+
+## SQL Database Setup
+
+Set the database URL (PostgreSQL):
+
+```bash
+export DATABASE_URL="postgresql+psycopg2://postgres:postgres@localhost:5432/ai_cup"
+```
+
+Create the database if it does not exist, then seed it from `products.json`:
+
+```bash
+python3 seed_db.py
 ```
 
 ## Ollama Models
